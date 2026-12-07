@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Radar Tin Thế Giới — Tuổi Trẻ vs Đối Thủ</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --home-accent: #d71920;
+      --home-bg: #fff5f5;
+      --fresh-bg: #fef2f2;
+      --fresh-text: #dc2626;
+      --highlight: #fef08a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 18px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      background: var(--card-bg);
+      padding: 14px 20px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .title-group h1 { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.01em; }
+    .status { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
+    .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    input[type="text"] {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.88rem;
+      width: 260px;
+      outline: none;
+      background: #fff;
+    }
+    input[type="text"]:focus { border-color: var(--accent); }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: opacity 0.15s, transform 0.08s;
+    }
+    button:hover:not(:disabled) { opacity: 0.92; }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-label::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* KHU VỰC BÁO NHÀ (TUỔI TRẺ) */
+    .home-section {
+      margin-bottom: 24px;
+    }
+    .home-card {
+      background: var(--card-bg);
+      border-radius: 10px;
+      border: 2px solid var(--home-accent);
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(215, 25, 32, 0.08);
+    }
+    .home-card .news-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0 18px;
+      padding: 8px 16px;
+      background: var(--home-bg);
+    }
+    .home-card .news-item {
+      border-bottom: none;
+      border-right: 1px solid rgba(215, 25, 32, 0.15);
+      padding-right: 14px;
+    }
+    .home-card .news-item:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    /* KHU VỰC ĐỐI THỦ */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .source-card {
+      background: var(--card-bg);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .source-header {
+      padding: 11px 16px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .source-header a {
+      color: #fff;
+      text-decoration: none;
+    }
+    .source-header a:hover { text-decoration: underline; }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 0.72rem;
+      background: rgba(255,255,255,0.2);
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .btn-mini {
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.35);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-mini:hover:not(:disabled) {
+      background: rgba(255,255,255,0.3);
+      opacity: 1;
+    }
+
+    .news-list { list-style: none; padding: 4px 16px; flex: 1; }
+    .news-item {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .news-item:last-child { border-bottom: none; }
+    .news-title {
+      display: block;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.92rem;
+      line-height: 1.42;
+      margin-bottom: 6px;
+    }
+    .news-title:hover { color: var(--accent); }
+    .news-title:visited { color: #475569; }
+    .news-meta {
+      font-size: 0.77rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .time-pill.fresh {
+      background: var(--fresh-bg);
+      color: var(--fresh-text);
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+    mark { background: var(--highlight); padding: 0 2px; border-radius: 2px; color: #000; }
+    .loading, .error { padding: 24px 16px; text-align: center; color: var(--muted); font-size: 0.88rem; }
+    .error { color: #dc2626; line-height: 1.5; }
+
+    @media (max-width: 900px) {
+      .home-card .news-item {
+        border-right: none;
+        border-bottom: 1px solid rgba(215, 25, 32, 0.15);
+        padding-right: 0;
+      }
+      .home-card .news-item:last-child { border-bottom: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="title-group">
+      <h1>🌍 Radar Tin Thế Giới — Tuổi Trẻ & Đối Thủ</h1>
+      <div class="status" id="lastUpdated">Chưa tải dữ liệu — bấm "Cập nhật RSS" để lấy tin.</div>
+    </div>
+    <div class="controls">
+      <input type="text" id="keywordFilter" placeholder="Tô sáng từ khóa (vd: Trump, Nga, Mỹ...)" oninput="renderAll()">
+      <button id="refreshAllBtn" onclick="fetchAllFeeds()">↻ Cập nhật tất cả</button>
+    </div>
+  </header>
+
+  <section class="home-section">
+    <div class="section-label">Báo nhà · Mặt trận hiện tại</div>
+    <div id="homeContainer"></div>
+  </section>
+
+  <section>
+    <div class="section-label">Các báo đối thủ · Top 5 mới nhất</div>
+    <div class="grid" id="competitorGrid"></div>
+  </section>
+
+  <script>
+    const PROXY_PREFIX = "https://rss-proxy.tienxu04.workers.dev/?url=";
+
+    // BÁO NHÀ (HIỂN THỊ RIÊNG PHÍA TRÊN)
+    const HOME_FEED = {
+      name: "Tuổi Trẻ",
+      webUrl: "https://tuoitre.vn/the-gioi.htm",
+      rssUrl: "https://tuoitre.vn/the-gioi.rss",
+      color: "#d71920",
+      isHome: true
+    };
+
+    // DANH SÁCH ĐỐI THỦ (HIỂN THỊ LƯỚI BÊN DƯỚI)
+    const COMPETITOR_FEEDS = [
+      {
+        name: "TTXVN (Vietnam+)",
+        webUrl: "https://vnanet.vn/vi/the-gioi-18.html",
+        rssUrl: "https://vnanet.vn/vi/rss/the-gioi-18.rss",
+        color: "#0369a1"
+      },
+      {
+        name: "VnExpress",
+        webUrl: "https://vnexpress.net/the-gioi",
+        rssUrl: "https://vnexpress.net/rss/the-gioi.rss",
+        color: "#9f224e"
+      },
+      {
+        name: "Thanh Niên",
+        webUrl: "https://thanhnien.vn/the-gioi.htm",
+        rssUrl: "https://thanhnien.vn/rss/the-gioi.rss",
+        color: "#0072bc"
+      },
+      {
+        name: "Dân Trí",
+        webUrl: "https://dantri.com.vn/the-gioi.htm",
+        rssUrl: "https://dantri.com.vn/rss/the-gioi.rss",
+        color: "#00984a"
+      },
+      {
+        name: "Tiền Phong",
+        webUrl: "https://tienphong.vn/the-gioi/",
+        rssUrl: "https://tienphong.vn/rss/the-gioi-5.rss",
+        color: "#b91c1c"
+      }
+    ];
+
+    const ALL_FEEDS = [HOME_FEED, ...COMPETITOR_FEEDS];
+    const ITEMS_LIMIT = 5;
+
+    const state = ALL_FEEDS.map(() => ({
+      status: "idle",
+      items: [],
+      errorMsg: "",
+      updatedAt: ""
+    }));
+
+    function decodeHtml(str) {
+      if (!str) return "";
+      const txt = document.createElement("textarea");
+      txt.innerHTML = str;
+      return txt.value.replace(/\s+/g, " ").trim();
+    }
+
+    function parseRssDate(dateStr) {
+      if (!dateStr) return null;
+      const d = new Date(dateStr);
+      if (!isNaN(d)) return d;
+
+      const vnMatch = dateStr.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+      if (vnMatch) {
+        const [, day, month, year, hour, min, sec = "0"] = vnMatch;
+        return new Date(year, month - 1, day, hour, min, sec);
+      }
+      return null;
+    }
+
+    function formatTimeMeta(dateStr) {
+      const pubDate = parseRssDate(dateStr);
+      if (!pubDate) return { label: dateStr || "Không rõ giờ", exact: "", isFresh: false };
+
+      const diffMins = Math.floor((new Date() - pubDate) / 60000);
+      const exact = pubDate.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) +
+                    " · " + pubDate.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" });
+
+      let label = "";
+      if (diffMins < 1) label = "Vừa xong";
+      else if (diffMins < 60) label = `${diffMins} phút trước`;
+      else if (diffMins < 1440) label = `${Math.floor(diffMins / 60)} giờ ${diffMins % 60}p trước`;
+      else label = exact;
+
+      return {
+        label,
+        exact,
+        isFresh: diffMins >= 0 && diffMins <= 60
+      };
+    }
+
+    async function fetchSingleFeed(idx) {
+      const feed = ALL_FEEDS[idx];
+      state[idx].status = "loading";
+      state[idx].errorMsg = "";
+      renderCard(idx);
+
+      try {
+        const endpoint = `${PROXY_PREFIX}${encodeURIComponent(feed.rssUrl)}`;
+        const response = await fetch(endpoint, { cache: "no-store" });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        const xmlText = await response.text();
+        const parser = new DOMParser();
+        const xmlDoc = parser.parseFromString(xmlText, "text/xml");
+
+        if (xmlDoc.querySelector("parsererror")) {
+          throw new Error("XML không hợp lệ");
+        }
+
+        const items = Array.from(xmlDoc.querySelectorAll("item")).slice(0, ITEMS_LIMIT).map(item => ({
+          title: decodeHtml(item.querySelector("title")?.textContent || "Không tiêu đề"),
+          link: (item.querySelector("link")?.textContent || "#").trim(),
+          pubDate: (
+            item.querySelector("pubDate")?.textContent ||
+            item.querySelector("dc\\:date, date")?.textContent ||
+            ""
+          ).trim()
+        }));
+
+        state[idx] = {
+          status: "ok",
+          items,
+          errorMsg: "",
+          updatedAt: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+        };
+      } catch (err) {
+        console.error(`[${feed.name}]`, err);
+        state[idx] = {
+          ...state[idx],
+          status: "error",
+          errorMsg: err.message || "Lỗi tải dữ liệu"
+        };
+      }
+
+      renderCard(idx);
+      updateGlobalStatus();
+    }
+
+    async function fetchAllFeeds() {
+      const btn = document.getElementById("refreshAllBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Đang tải...";
+
+      await Promise.all(ALL_FEEDS.map((_, idx) => fetchSingleFeed(idx)));
+
+      btn.disabled = false;
+      btn.textContent = "↻ Cập nhật tất cả";
+      updateGlobalStatus();
+    }
+
+    function updateGlobalStatus() {
+      const updatedTimes = state.map(s => s.updatedAt).filter(Boolean);
+      const last = updatedTimes.length ? updatedTimes[updatedTimes.length - 1] : null;
+      document.getElementById("lastUpdated").textContent = last
+        ? `Cập nhật lúc ${last} · Chế độ cập nhật thủ công`
+        : `Chưa tải dữ liệu — bấm "Cập nhật tất cả" để lấy tin.`;
+    }
+
+    function renderCard(idx) {
+      const feed = ALL_FEEDS[idx];
+      const s = state[idx];
+      const keyword = document.getElementById("keywordFilter").value.trim();
+
+      let card = document.getElementById(`card-${idx}`);
+      if (!card) {
+        card = document.createElement("div");
+        card.className = feed.isHome ? "home-card" : "source-card";
+        card.id = `card-${idx}`;
+        const parent = feed.isHome
+          ? document.getElementById("homeContainer")
+          : document.getElementById("competitorGrid");
+        parent.appendChild(card);
+      }
+
+      let bodyHtml = "";
+      if (s.status === "idle") {
+        bodyHtml = `<div class="loading">Bấm <strong>↻</strong> trên thẻ hoặc <strong>Cập nhật tất cả</strong> để tải.</div>`;
+      } else if (s.status === "loading") {
+        bodyHtml = `<div class="loading">Đang lấy 5 tin mới nhất...</div>`;
+      } else if (s.status === "error") {
+        bodyHtml = `<div class="error">Lỗi tải RSS (${s.errorMsg}). Bấm ↻ để thử lại.</div>`;
+      } else if (s.items.length === 0) {
+        bodyHtml = `<div class="loading">Không có item nào trong RSS.</div>`;
+      } else {
+        bodyHtml = `<ul class="news-list">` + s.items.map(item => {
+          let displayTitle = item.title;
+          if (keyword) {
+            const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            displayTitle = displayTitle.replace(new RegExp(`(${escaped})`, 'gi'), '<mark>$1</mark>');
+          }
+
+          const meta = formatTimeMeta(item.pubDate);
+          return `
+            <li class="news-item">
+              <a href="${item.link}" target="_blank" rel="noopener" class="news-title">${displayTitle}</a>
+              <div class="news-meta">
+                <span class="time-pill ${meta.isFresh ? 'fresh' : ''}">${meta.label}</span>
+                <span>${meta.exact}</span>
+              </div>
+            </li>
+          `;
+        }).join("") + `</ul>`;
+      }
+
+      card.innerHTML = `
+        <div class="source-header" style="background: ${feed.color}">
+          <a href="${feed.webUrl}" target="_blank" rel="noopener">${feed.isHome ? "★ " + feed.name + " (Báo nhà)" : feed.name}</a>
+          <div class="header-actions">
+            ${s.updatedAt ? `<span class="badge">${s.updatedAt}</span>` : `<span class="badge">Top ${ITEMS_LIMIT}</span>`}
+            <button class="btn-mini" onclick="fetchSingleFeed(${idx})" ${s.status === "loading" ? "disabled" : ""} title="Cập nhật riêng ${feed.name}">↻</button>
+          </div>
+        </div>
+        ${bodyHtml}
+      `;
+    }
+
+    function renderAll() {
+      ALL_FEEDS.forEach((_, idx) => renderCard(idx));
+    }
+
+    renderAll();
+    fetchAllFeeds();
+  </script>
+</body>
+</html>

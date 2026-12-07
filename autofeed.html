@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Radar Tin Thế Giới — Tuổi Trẻ vs Báo Bạn</title>
+  <title>Radar Tin Thế Giới — Tuổi Trẻ vs Báo Bạn v1.2</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -249,7 +249,7 @@
       isHome: true
     };
 
-    // DANH SÁCH ĐỐI THỦ (HIỂN THỊ LƯỚI BÊN DƯỚI)
+    // DANH SÁCH báo bạn (HIỂN THỊ LƯỚI BÊN DƯỚI)
     const COMPETITOR_FEEDS = [
       {
   name: "VietnamPlus (TTXVN)",
@@ -313,6 +313,33 @@
       return null;
     }
 
+    // Một số RSS (như VietnamPlus) không có <link> riêng;
+    // URL bài viết nằm trong thẻ <a href="..."> của <description>.
+    function getItemLink(item, feed) {
+      const directLink = item.querySelector("link")?.textContent.trim() || "";
+      const description = item.querySelector("description")?.textContent || "";
+      let candidate = directLink;
+
+      if (!candidate || candidate === "#") {
+        const descriptionDoc = new DOMParser().parseFromString(description, "text/html");
+        candidate = descriptionDoc.querySelector("a[href]")?.getAttribute("href") || "";
+      }
+
+      // Dùng GUID dạng URL làm phương án dự phòng nếu RSS không có link trong description.
+      if (!candidate || candidate === "#") {
+        const guid = item.querySelector("guid")?.textContent.trim() || "";
+        if (/^https?:\/\//i.test(guid)) candidate = guid;
+      }
+
+      if (!candidate) return "#";
+      try {
+        const url = new URL(candidate, feed.webUrl);
+        return ["http:", "https:"].includes(url.protocol) ? url.href : "#";
+      } catch {
+        return "#";
+      }
+    }
+
     function formatTimeMeta(dateStr) {
       const pubDate = parseRssDate(dateStr);
       if (!pubDate) return { label: dateStr || "Không rõ giờ", exact: "", isFresh: false };
@@ -355,7 +382,7 @@
 
         const items = Array.from(xmlDoc.querySelectorAll("item")).slice(0, ITEMS_LIMIT).map(item => ({
           title: decodeHtml(item.querySelector("title")?.textContent || "Không tiêu đề"),
-          link: (item.querySelector("link")?.textContent || "#").trim(),
+          link: getItemLink(item, feed),
           pubDate: (
             item.querySelector("pubDate")?.textContent ||
             item.querySelector("dc\\:date, date")?.textContent ||

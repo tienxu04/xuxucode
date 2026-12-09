@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Radar Tin Thế Giới — Tuổi Trẻ vs Báo Bạn v1.2</title>
+  <title>Radar Tin Thế Giới — Tuổi Trẻ vs Báo Bạn v2.3</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -17,6 +17,8 @@
       --fresh-bg: #fef2f2;
       --fresh-text: #dc2626;
       --highlight: #fef08a;
+      --new: #16a34a;
+      --new-bg: #f0fdf4;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -39,14 +41,25 @@
       box-shadow: 0 1px 2px rgba(0,0,0,0.04);
     }
     .title-group h1 { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.01em; }
+    .title-group { flex: 1 1 320px; min-width: 0; }
     .status { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
-    .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .controls { display: flex; flex-direction: column; gap: 8px; align-items: stretch; flex: 0 0 auto; max-width: 100%; }
+    .controls-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .help {
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.5;
+      max-width: 440px;
+    }
+    .help p + p { margin-top: 2px; }
+    .help .red { color: var(--fresh-text); font-weight: 600; }
     input[type="text"] {
       padding: 8px 12px;
       border: 1px solid var(--border);
       border-radius: 6px;
       font-size: 0.88rem;
       width: 260px;
+      max-width: 100%;
       outline: none;
       background: #fff;
     }
@@ -204,6 +217,171 @@
     .loading, .error { padding: 24px 16px; text-align: center; color: var(--muted); font-size: 0.88rem; }
     .error { color: #dc2626; line-height: 1.5; }
 
+
+    /* MARQUEE GOOGLE NEWS */
+    .ticker {
+      display: flex;
+      align-items: stretch;
+      margin-bottom: 18px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .ticker-label {
+      flex: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+    .ticker-viewport {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+      min-width: 0;
+    }
+    .ticker-track {
+      display: inline-flex;
+      white-space: nowrap;
+      padding: 10px 0;
+      will-change: transform;
+      animation: ticker-scroll var(--ticker-duration, 120s) linear infinite;
+    }
+    .ticker-viewport:hover .ticker-track,
+    .ticker-viewport:focus-within .ticker-track,
+    .ticker-viewport:active .ticker-track { animation-play-state: paused; }
+    .ticker-group { display: inline-flex; flex: none; }
+    .ticker-item {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 0 22px;
+      font-size: 0.88rem;
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 500;
+      position: relative;
+    }
+    .ticker-item::after {
+      content: "•";
+      position: absolute;
+      right: -3px;
+      color: var(--muted);
+    }
+    .ticker-item:hover { color: var(--accent); text-decoration: underline; }
+    .ticker-src {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .ticker-msg {
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .ticker-msg.error { color: #dc2626; }
+    @keyframes ticker-scroll {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ticker-viewport { overflow-x: auto; }
+      .ticker-track { animation: none; }
+    }
+
+    /* FOOTER */
+    footer {
+      margin-top: 28px;
+      padding: 14px 0 4px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer a { color: var(--muted); text-decoration: none; font-weight: 600; }
+    footer a:hover { color: var(--accent); text-decoration: underline; }
+
+
+    /* NHÃN MỚI */
+    .tag-new {
+      display: inline-block;
+      background: var(--new);
+      color: #fff;
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-right: 6px;
+      line-height: 1.5;
+      vertical-align: 1px;
+    }
+    .ticker-item .tag-new { margin-right: 0; vertical-align: baseline; }
+    .news-item.is-new {
+      background: var(--new-bg);
+      box-shadow: -8px 0 0 var(--new-bg), 8px 0 0 var(--new-bg);
+    }
+
+    /* CARD: thân + thông báo lỗi nhẹ (vẫn giữ tin cũ) */
+    .card-body { flex: 1; display: flex; flex-direction: column; transition: opacity 0.15s; }
+    .card-body.is-loading { opacity: 0.5; }
+    .card-notice {
+      padding: 6px 16px;
+      font-size: 0.76rem;
+      color: #b45309;
+      background: #fffbeb;
+      border-bottom: 1px solid #fde68a;
+    }
+
+    /* NÚT ↻ XOAY KHI ĐANG TẢI */
+    .btn-mini .ico, .ticker-refresh .ico { display: inline-block; }
+    .btn-mini.spin .ico, .ticker-refresh.spin .ico { animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* NÚT ↻ + CẢNH BÁO TRÊN DẢI GOOGLE NEWS */
+    .ticker-tools {
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 0 6px;
+      border-left: 1px solid var(--border);
+      background: var(--card-bg);
+    }
+    .ticker-refresh {
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 8px;
+      font-size: 1rem;
+      line-height: 1;
+    }
+    .ticker-refresh:hover:not(:disabled) { color: var(--accent); opacity: 1; }
+    .ticker-warn { color: #d97706; font-size: 0.9rem; cursor: help; }
+
+    /* BÀN PHÍM */
+    a:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .source-header a:focus-visible, .btn-mini:focus-visible { outline-color: #fff; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .btn-mini.spin .ico, .ticker-refresh.spin .ico { animation: none; }
+    }
+    @media (max-width: 700px) {
+      .controls { width: 100%; }
+      .controls-row { justify-content: stretch; }
+      .controls-row input[type="text"] { flex: 1; width: auto; min-width: 0; }
+      .help { max-width: none; }
+    }
+
     @media (max-width: 900px) {
       .home-card .news-item {
         border-right: none;
@@ -219,13 +397,27 @@
   <header>
     <div class="title-group">
       <h1>🌍 Radar Tin Thế Giới — Tuổi Trẻ & Các Báo</h1>
-      <div class="status" id="lastUpdated">Chưa tải dữ liệu — bấm "Cập nhật RSS" để lấy tin.</div>
+      <div class="status" id="lastUpdated">Đang tải dữ liệu...</div>
     </div>
     <div class="controls">
-      <input type="text" id="keywordFilter" placeholder="Tô sáng từ khóa (vd: Trump, Nga, Mỹ...)" oninput="renderAll()">
-      <button id="refreshAllBtn" onclick="fetchAllFeeds()">↻ Cập nhật tất cả</button>
+      <div class="controls-row">
+        <input type="text" id="keywordFilter" placeholder="Tô sáng từ khóa (vd: Trump, Nga, Mỹ...)" oninput="renderAllDebounced()">
+        <button id="refreshAllBtn" onclick="fetchAllFeeds()">↻ Cập nhật tất cả</button>
+      </div>
+     
     </div>
   </header>
+
+  <div class="ticker" id="ticker">
+    <div class="ticker-label">🌐 Google News</div>
+    <div class="ticker-viewport" id="tickerViewport">
+      <div class="ticker-msg">Đang tải tin từ Google News...</div>
+    </div>
+    <div class="ticker-tools">
+      <span class="ticker-warn" id="tickerWarn" hidden>⚠</span>
+      <button class="ticker-refresh" id="tickerRefresh" onclick="refreshTicker()" title="Cập nhật riêng Google News"><span class="ico">↻</span></button>
+    </div>
+  </div>
 
   <section class="home-section">
     <div class="section-label">Báo nhà · Mặt trận hiện tại</div>
@@ -237,8 +429,21 @@
     <div class="grid" id="competitorGrid"></div>
   </section>
 
+  <footer>
+    2026 © <a href="https://tienxu04.github.io/xuxucode/linktree.html" target="_blank" rel="noopener">xuxukun</a>
+  </footer>
+
   <script>
     const PROXY_PREFIX = "https://rss-proxy.tienxu04.workers.dev/?url=";
+    const TICKER_FEED_URL = "https://news.google.com/rss/headlines/section/topic/WORLD?hl=vi&gl=VN&ceid=VN:vi";
+
+    const ITEMS_LIMIT = 5;               // số bài mỗi báo
+    const TICKER_LIMIT = 25;             // số sự kiện trên dải Google News
+    const TICKER_SPEED = 60;             // px/giây
+    const FETCH_TIMEOUT_MS = 15000;      // quá hạn thì báo lỗi, không treo nút
+    const NEW_TTL_MS = 10 * 60 * 1000;   // giữ nhãn MỚI bao lâu
+    const FRESH_MINS = 60;               // giờ đỏ = đăng trong vòng 60 phút
+    const TICK_MS = 30000;               // làm mới "x phút trước" tại chỗ
 
     // BÁO NHÀ (HIỂN THỊ RIÊNG PHÍA TRÊN)
     const HOME_FEED = {
@@ -252,11 +457,11 @@
     // DANH SÁCH báo bạn (HIỂN THỊ LƯỚI BÊN DƯỚI)
     const COMPETITOR_FEEDS = [
       {
-  name: "VietnamPlus (TTXVN)",
-  webUrl: "https://www.vietnamplus.vn/thegioi.vnp",
-  rssUrl: "https://www.vietnamplus.vn/rss/thegioi.rss",
-  color: "#0369a1"
-},
+        name: "VietnamPlus (TTXVN)",
+        webUrl: "https://www.vietnamplus.vn/thegioi.vnp",
+        rssUrl: "https://www.vietnamplus.vn/rss/thegioi.rss",
+        color: "#0369a1"
+      },
       {
         name: "VnExpress",
         webUrl: "https://vnexpress.net/the-gioi",
@@ -284,15 +489,19 @@
     ];
 
     const ALL_FEEDS = [HOME_FEED, ...COMPETITOR_FEEDS];
-    const ITEMS_LIMIT = 5;
 
-    const state = ALL_FEEDS.map(() => ({
-      status: "idle",
-      items: [],
-      errorMsg: "",
-      updatedAt: ""
-    }));
+    // ===== TRẠNG THÁI =====
+    // tr (tracker) ghi nhớ mọi bài đã thấy trong phiên để nhận ra bài MỚI:
+    //   known = các khóa đã thấy | newAt = khóa → thời điểm phát hiện | initialized = đã có lần tải đầu
+    function makeTracker() { return { known: new Set(), newAt: new Map(), initialized: false }; }
+    function makeState() {
+      return { status: "idle", items: [], errorMsg: "", updatedAt: 0, reqId: 0, ctrl: null, tr: makeTracker() };
+    }
+    const state = ALL_FEEDS.map(makeState);
+    const tickerState = makeState();
+    let firstRunDone = false;
 
+    // ===== TIỆN ÍCH =====
     function decodeHtml(str) {
       if (!str) return "";
       const txt = document.createElement("textarea");
@@ -300,17 +509,42 @@
       return txt.value.replace(/\s+/g, " ").trim();
     }
 
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    // Escape trước, tô sáng sau: không bao giờ chèn HTML lạ từ tiêu đề, và từ khóa không khớp nhầm vào thực thể (&amp;...)
+    function highlightHtml(text, keyword) {
+      if (!keyword) return escapeHtml(text);
+      const re = new RegExp(escapeRegex(keyword), "gi");
+      let out = "", last = 0, m;
+      while ((m = re.exec(text)) !== null) {
+        if (m[0].length === 0) { re.lastIndex++; continue; }
+        out += escapeHtml(text.slice(last, m.index)) + "<mark>" + escapeHtml(m[0]) + "</mark>";
+        last = m.index + m[0].length;
+      }
+      return out + escapeHtml(text.slice(last));
+    }
+
+    function fmtClock(ms) {
+      return new Date(ms).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+
     function parseRssDate(dateStr) {
       if (!dateStr) return null;
-      const d = new Date(dateStr);
-      if (!isNaN(d)) return d;
-
-      const vnMatch = dateStr.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
-      if (vnMatch) {
-        const [, day, month, year, hour, min, sec = "0"] = vnMatch;
-        return new Date(year, month - 1, day, hour, min, sec);
+      // Định dạng Việt "dd/mm/yyyy hh:mm[:ss]" phải xử lý TRƯỚC:
+      // new Date() sẽ hiểu nhầm thành mm/dd/yyyy (09/12 → 12 tháng 9).
+      const vn = dateStr.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[\s,T]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+      if (vn) {
+        const [, day, month, year, hour = "0", min = "0", sec = "0"] = vn;
+        return new Date(+year, month - 1, +day, +hour, +min, +sec);
       }
-      return null;
+      const d = new Date(dateStr);
+      return isNaN(d) ? null : d;
     }
 
     // Một số RSS (như VietnamPlus) không có <link> riêng;
@@ -340,11 +574,10 @@
       }
     }
 
-    function formatTimeMeta(dateStr) {
-      const pubDate = parseRssDate(dateStr);
-      if (!pubDate) return { label: dateStr || "Không rõ giờ", exact: "", isFresh: false };
-
-      const diffMins = Math.floor((new Date() - pubDate) / 60000);
+    function formatTimeMeta(ts, raw) {
+      if (!ts) return { label: raw || "Không rõ giờ", exact: "", isFresh: false };
+      const pubDate = new Date(ts);
+      const diffMins = Math.floor((Date.now() - ts) / 60000);
       const exact = pubDate.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) +
                     " · " + pubDate.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" });
 
@@ -354,59 +587,166 @@
       else if (diffMins < 1440) label = `${Math.floor(diffMins / 60)} giờ ${diffMins % 60}p trước`;
       else label = exact;
 
-      return {
-        label,
-        exact,
-        isFresh: diffMins >= 0 && diffMins <= 60
-      };
+      return { label, exact, isFresh: diffMins <= FRESH_MINS };
+    }
+
+    // Mới nhất lên đầu. Không dựa vào thứ tự trong RSS (có feed ghim bài hoặc xếp theo độ nổi bật).
+    // Bài không có giờ xuống cuối; nếu cả feed không có giờ thì giữ nguyên thứ tự gốc.
+    function sortNewestFirst(items) {
+      if (!items.some(it => it.ts)) return items;
+      return items
+        .map((it, i) => ({ it, i }))
+        .sort((a, b) => (b.it.ts - a.it.ts) || (a.i - b.i))
+        .map(x => x.it);
+    }
+
+    function itemKey(link, title) {
+      return link && link !== "#" ? link.split("#")[0] : "t:" + title;
+    }
+
+    function parseItem(item, feed) {
+      const rawDate = (
+        item.querySelector("pubDate")?.textContent ||
+        item.querySelector("dc\\:date, date")?.textContent ||
+        ""
+      ).trim();
+      const d = parseRssDate(rawDate);
+      const link = getItemLink(item, feed);
+      const title = decodeHtml(item.querySelector("title")?.textContent || "Không tiêu đề");
+      // Giờ ở tương lai (feed ghi sai múi giờ) bị kéo về hiện tại để không chiếm đầu danh sách mãi
+      const ts = d ? Math.min(d.getTime(), Date.now()) : 0;
+      return { title, link, rawDate, ts, key: itemKey(link, title) };
+    }
+
+    // ===== NHẬN BIẾT BÀI MỚI =====
+    // Lần tải đầu chỉ lập mốc (không gắn nhãn). Từ lần sau, bài hiển thị mà chưa từng thấy → MỚI.
+    // Nhãn tự hết sau NEW_TTL_MS, nên bấm "Cập nhật tất cả" liên tiếp cũng không làm mất nhãn đã có.
+    function trackItems(tr, shownItems, allItems) {
+      const now = Date.now();
+      for (const [k, t] of tr.newAt) if (now - t >= NEW_TTL_MS) tr.newAt.delete(k);
+      let count = 0;
+      if (tr.initialized) {
+        for (const it of shownItems) {
+          if (!tr.known.has(it.key)) { tr.newAt.set(it.key, now); count++; }
+        }
+      }
+      for (const it of allItems) tr.known.add(it.key);
+      tr.initialized = true;
+      return count;
+    }
+
+    // Trả về thời điểm nhãn hết hạn (ms) nếu bài còn đang MỚI, ngược lại 0
+    function newUntil(tr, key) {
+      const t = tr.newAt.get(key);
+      return t && Date.now() - t < NEW_TTL_MS ? t + NEW_TTL_MS : 0;
+    }
+
+    // ===== TẢI DỮ LIỆU =====
+    async function fetchWithTimeout(url, ctrl) {
+      let timedOut = false;
+      const timer = setTimeout(() => { timedOut = true; ctrl.abort(); }, FETCH_TIMEOUT_MS);
+      try {
+        const res = await fetch(url, { cache: "no-store", signal: ctrl.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.text();
+      } catch (err) {
+        if (timedOut) throw new Error("Quá thời gian chờ");
+        throw err;
+      } finally {
+        clearTimeout(timer);
+      }
     }
 
     async function fetchSingleFeed(idx) {
       const feed = ALL_FEEDS[idx];
-      state[idx].status = "loading";
-      state[idx].errorMsg = "";
+      const st = state[idx];
+
+      st.ctrl?.abort();                    // lần tải cũ (nếu còn chạy) bị thay thế, không được ghi đè kết quả
+      const ctrl = new AbortController();
+      st.ctrl = ctrl;
+      const myId = ++st.reqId;
+      st.status = "loading";
+      st.errorMsg = "";
       renderCard(idx);
 
+      let newCount = 0;
       try {
-        const endpoint = `${PROXY_PREFIX}${encodeURIComponent(feed.rssUrl)}`;
-        const response = await fetch(endpoint, { cache: "no-store" });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const xmlText = await fetchWithTimeout(`${PROXY_PREFIX}${encodeURIComponent(feed.rssUrl)}`, ctrl);
+        if (myId !== st.reqId) return 0;
 
-        const xmlText = await response.text();
-        const parser = new DOMParser();
-        const xmlDoc = parser.parseFromString(xmlText, "text/xml");
+        const xmlDoc = new DOMParser().parseFromString(xmlText, "text/xml");
+        if (xmlDoc.querySelector("parsererror")) throw new Error("XML không hợp lệ");
 
-        if (xmlDoc.querySelector("parsererror")) {
-          throw new Error("XML không hợp lệ");
-        }
-
-        const items = Array.from(xmlDoc.querySelectorAll("item")).slice(0, ITEMS_LIMIT).map(item => ({
-          title: decodeHtml(item.querySelector("title")?.textContent || "Không tiêu đề"),
-          link: getItemLink(item, feed),
-          pubDate: (
-            item.querySelector("pubDate")?.textContent ||
-            item.querySelector("dc\\:date, date")?.textContent ||
-            ""
-          ).trim()
-        }));
-
-        state[idx] = {
-          status: "ok",
-          items,
-          errorMsg: "",
-          updatedAt: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
-        };
+        const all = sortNewestFirst(Array.from(xmlDoc.querySelectorAll("item")).map(item => parseItem(item, feed)));
+        const shown = all.slice(0, ITEMS_LIMIT);
+        newCount = trackItems(st.tr, shown, all);
+        st.items = shown;
+        st.status = "ok";
+        st.updatedAt = Date.now();
       } catch (err) {
+        if (myId !== st.reqId) return 0;
         console.error(`[${feed.name}]`, err);
-        state[idx] = {
-          ...state[idx],
-          status: "error",
-          errorMsg: err.message || "Lỗi tải dữ liệu"
-        };
+        st.status = "error";
+        st.errorMsg = err.message || "Lỗi tải dữ liệu";   // st.items giữ nguyên → vẫn hiện tin lần trước
       }
 
       renderCard(idx);
       updateGlobalStatus();
+      return newCount;
+    }
+
+    async function fetchTicker() {
+      const st = tickerState;
+      st.ctrl?.abort();
+      const ctrl = new AbortController();
+      st.ctrl = ctrl;
+      const myId = ++st.reqId;
+      st.status = "loading";
+      st.errorMsg = "";
+      renderTicker();
+
+      let newCount = 0;
+      try {
+        const xmlText = await fetchWithTimeout(`${PROXY_PREFIX}${encodeURIComponent(TICKER_FEED_URL)}`, ctrl);
+        if (myId !== st.reqId) return 0;
+
+        const xmlDoc = new DOMParser().parseFromString(xmlText, "text/xml");
+        if (xmlDoc.querySelector("parsererror")) throw new Error("XML không hợp lệ");
+
+        const all = Array.from(xmlDoc.querySelectorAll("item")).map(item => {
+          let title = decodeHtml(item.querySelector("title")?.textContent || "");
+          const source = decodeHtml(item.querySelector("source")?.textContent || "");
+          // Google News thêm hậu tố " - Tên báo" vào tiêu đề → bỏ đi vì đã hiển thị nguồn riêng
+          if (source && title.endsWith(" - " + source)) title = title.slice(0, -(source.length + 3));
+          const link = item.querySelector("link")?.textContent.trim() || "";
+          const guid = item.querySelector("guid")?.textContent.trim() || link;
+          const d = parseRssDate(item.querySelector("pubDate")?.textContent.trim() || "");
+          return { title, source, link, key: guid, ts: d ? Math.min(d.getTime(), Date.now()) : 0, rawDate: "" };
+        }).filter(it => it.title && /^https?:\/\//i.test(it.link));
+
+        // Thứ tự gốc của Google ≈ độ nổi bật → lấy TICKER_LIMIT sự kiện nóng nhất, rồi xếp mới nhất lên đầu
+        const shown = sortNewestFirst(all.slice(0, TICKER_LIMIT));
+        newCount = trackItems(st.tr, shown, all);
+        st.items = shown;
+        st.status = "ok";
+        st.updatedAt = Date.now();
+      } catch (err) {
+        if (myId !== st.reqId) return 0;
+        console.error("[Google News ticker]", err);
+        st.status = "error";
+        st.errorMsg = err.message || "Lỗi tải dữ liệu";
+      }
+
+      renderTicker();
+      updateGlobalStatus();
+      return newCount;
+    }
+
+    function newSummary(pairs) {
+      const hit = pairs.filter(([, n]) => n > 0);
+      if (!hit.length) return "chưa có tin mới";
+      const total = hit.reduce((a, [, n]) => a + n, 0);
+      return `🟢 ${total} tin mới (${hit.map(([name, n]) => `${name} ${n}`).join(", ")})`;
     }
 
     async function fetchAllFeeds() {
@@ -414,84 +754,198 @@
       btn.disabled = true;
       btn.textContent = "⏳ Đang tải...";
 
-      await Promise.all(ALL_FEEDS.map((_, idx) => fetchSingleFeed(idx)));
-
-      btn.disabled = false;
-      btn.textContent = "↻ Cập nhật tất cả";
-      updateGlobalStatus();
+      try {
+        const counts = await Promise.all([fetchTicker(), ...ALL_FEEDS.map((_, idx) => fetchSingleFeed(idx))]);
+        const names = ["Google News", ...ALL_FEEDS.map(f => f.name)];
+        const isFirst = !firstRunDone;      // lần tải đầu chỉ lập mốc nên không báo "tin mới"
+        firstRunDone = true;
+        updateGlobalStatus(isFirst ? "" : newSummary(names.map((n, i) => [n, counts[i]])));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "↻ Cập nhật tất cả";
+      }
     }
 
-    function updateGlobalStatus() {
-      const updatedTimes = state.map(s => s.updatedAt).filter(Boolean);
-      const last = updatedTimes.length ? updatedTimes[updatedTimes.length - 1] : null;
-      document.getElementById("lastUpdated").textContent = last
-        ? `Cập nhật lúc ${last} · Chế độ cập nhật thủ công`
-        : `Chưa tải dữ liệu — bấm "Cập nhật tất cả" để lấy tin.`;
+    async function refreshOne(idx) {
+      const n = await fetchSingleFeed(idx);
+      updateGlobalStatus(newSummary([[ALL_FEEDS[idx].name, n]]));
     }
 
-    function renderCard(idx) {
-      const feed = ALL_FEEDS[idx];
-      const s = state[idx];
-      const keyword = document.getElementById("keywordFilter").value.trim();
+    async function refreshTicker() {
+      const n = await fetchTicker();
+      updateGlobalStatus(newSummary([["Google News", n]]));
+    }
 
+    function updateGlobalStatus(note) {
+      const times = [...state.map(s => s.updatedAt), tickerState.updatedAt].filter(Boolean);
+      const last = times.length ? Math.max(...times) : 0;
+      const errs = state.filter(s => s.status === "error").length + (tickerState.status === "error" ? 1 : 0);
+      const el = document.getElementById("lastUpdated");
+      if (!last) {
+        el.textContent = errs ? `⚠ Chưa tải được dữ liệu — bấm "Cập nhật tất cả" để thử lại.` : "Đang tải dữ liệu...";
+        return;
+      }
+      let text = `Cập nhật lúc ${fmtClock(last)}`;
+      if (note) text += ` · ${note}`;
+      if (errs) text += ` · ⚠ ${errs} nguồn lỗi`;
+      text += " · Cập nhật thủ công";
+      el.textContent = text;
+    }
+
+    // ===== HIỂN THỊ =====
+    function ensureCard(idx) {
       let card = document.getElementById(`card-${idx}`);
-      if (!card) {
-        card = document.createElement("div");
-        card.className = feed.isHome ? "home-card" : "source-card";
-        card.id = `card-${idx}`;
-        const parent = feed.isHome
-          ? document.getElementById("homeContainer")
-          : document.getElementById("competitorGrid");
-        parent.appendChild(card);
-      }
-
-      let bodyHtml = "";
-      if (s.status === "idle") {
-        bodyHtml = `<div class="loading">Bấm <strong>↻</strong> trên thẻ hoặc <strong>Cập nhật tất cả</strong> để tải.</div>`;
-      } else if (s.status === "loading") {
-        bodyHtml = `<div class="loading">Đang lấy 5 tin mới nhất...</div>`;
-      } else if (s.status === "error") {
-        bodyHtml = `<div class="error">Lỗi tải RSS (${s.errorMsg}). Bấm ↻ để thử lại.</div>`;
-      } else if (s.items.length === 0) {
-        bodyHtml = `<div class="loading">Không có item nào trong RSS.</div>`;
-      } else {
-        bodyHtml = `<ul class="news-list">` + s.items.map(item => {
-          let displayTitle = item.title;
-          if (keyword) {
-            const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            displayTitle = displayTitle.replace(new RegExp(`(${escaped})`, 'gi'), '<mark>$1</mark>');
-          }
-
-          const meta = formatTimeMeta(item.pubDate);
-          return `
-            <li class="news-item">
-              <a href="${item.link}" target="_blank" rel="noopener" class="news-title">${displayTitle}</a>
-              <div class="news-meta">
-                <span class="time-pill ${meta.isFresh ? 'fresh' : ''}">${meta.label}</span>
-                <span>${meta.exact}</span>
-              </div>
-            </li>
-          `;
-        }).join("") + `</ul>`;
-      }
-
+      if (card) return card;
+      const feed = ALL_FEEDS[idx];
+      card = document.createElement("div");
+      card.className = feed.isHome ? "home-card" : "source-card";
+      card.id = `card-${idx}`;
       card.innerHTML = `
         <div class="source-header" style="background: ${feed.color}">
-          <a href="${feed.webUrl}" target="_blank" rel="noopener">${feed.isHome ? "★ " + feed.name + " (Báo nhà)" : feed.name}</a>
+          <a href="${escapeHtml(feed.webUrl)}" target="_blank" rel="noopener">${escapeHtml(feed.isHome ? "★ " + feed.name + " (Báo nhà)" : feed.name)}</a>
           <div class="header-actions">
-            ${s.updatedAt ? `<span class="badge">${s.updatedAt}</span>` : `<span class="badge">Top ${ITEMS_LIMIT}</span>`}
-            <button class="btn-mini" onclick="fetchSingleFeed(${idx})" ${s.status === "loading" ? "disabled" : ""} title="Cập nhật riêng ${feed.name}">↻</button>
+            <span class="badge" data-role="badge">Top ${ITEMS_LIMIT}</span>
+            <button class="btn-mini" data-role="refresh" onclick="refreshOne(${idx})" title="Cập nhật riêng ${escapeHtml(feed.name)}"><span class="ico">↻</span></button>
           </div>
         </div>
-        ${bodyHtml}
+        <div class="card-notice" data-role="notice" hidden></div>
+        <div class="card-body" data-role="body"></div>
       `;
+      const parent = feed.isHome
+        ? document.getElementById("homeContainer")
+        : document.getElementById("competitorGrid");
+      parent.appendChild(card);
+      return card;
+    }
+
+    // Chỉ cập nhật các phần thay đổi (không dựng lại header) → nút ↻ giữ nguyên focus bàn phím
+    function renderCard(idx) {
+      const st = state[idx];
+      const card = ensureCard(idx);
+      const part = role => card.querySelector(`[data-role="${role}"]`);
+      const body = part("body"), notice = part("notice"), btn = part("refresh"), badge = part("badge");
+      const keyword = document.getElementById("keywordFilter").value.trim();
+      const loading = st.status === "loading";
+
+      badge.textContent = st.updatedAt ? fmtClock(st.updatedAt) : `Top ${ITEMS_LIMIT}`;
+      btn.disabled = loading;
+      btn.classList.toggle("spin", loading);
+      body.classList.toggle("is-loading", loading && st.items.length > 0);
+
+      if (st.status === "error" && st.items.length) {
+        notice.hidden = false;
+        notice.textContent = `⚠ Lỗi tải (${st.errorMsg}) — đang hiện tin lần trước lúc ${fmtClock(st.updatedAt)}.`;
+      } else {
+        notice.hidden = true;
+      }
+
+      if (!st.items.length) {
+        if (st.status === "error") body.innerHTML = `<div class="error">Lỗi tải RSS (${escapeHtml(st.errorMsg)}). Bấm ↻ để thử lại.</div>`;
+        else if (st.status === "ok") body.innerHTML = `<div class="loading">Không có item nào trong RSS.</div>`;
+        else body.innerHTML = `<div class="loading">Đang lấy ${ITEMS_LIMIT} tin mới nhất...</div>`;
+        return;
+      }
+
+      body.innerHTML = `<ul class="news-list">` + st.items.map(item => {
+        const until = newUntil(st.tr, item.key);
+        const meta = formatTimeMeta(item.ts, item.rawDate);
+        return `
+          <li class="news-item${until ? " is-new" : ""}"${until ? ` data-new-until="${until}"` : ""}>
+            <a href="${escapeHtml(item.link)}" target="_blank" rel="noopener" class="news-title">${until ? '<span class="tag-new">MỚI</span>' : ""}${highlightHtml(item.title, keyword)}</a>
+            <div class="news-meta">
+              <span class="time-pill${meta.isFresh ? " fresh" : ""}"${item.ts ? ` data-ts="${item.ts}"` : ""}>${escapeHtml(meta.label)}</span>
+              <span>${escapeHtml(meta.exact)}</span>
+            </div>
+          </li>
+        `;
+      }).join("") + `</ul>`;
+    }
+
+    let tickerSig = "";
+    function renderTicker() {
+      const st = tickerState;
+      const vp = document.getElementById("tickerViewport");
+      const btn = document.getElementById("tickerRefresh");
+      const warn = document.getElementById("tickerWarn");
+      const loading = st.status === "loading";
+      const failed = st.status === "error";
+
+      btn.disabled = loading;
+      btn.classList.toggle("spin", loading);
+      warn.hidden = !(failed && st.items.length);
+      if (!warn.hidden) warn.title = `Lỗi tải Google News (${st.errorMsg}) — đang hiện tin lần trước lúc ${fmtClock(st.updatedAt)}`;
+
+      if (!st.items.length) {
+        tickerSig = "";
+        let text = "Không có tin nào trong feed.";
+        if (failed) text = `Không tải được Google News (${st.errorMsg}). Bấm ↻ để thử lại.`;
+        else if (loading || st.status === "idle") text = "Đang tải tin từ Google News...";
+        vp.innerHTML = `<div class="ticker-msg${failed ? " error" : ""}">${escapeHtml(text)}</div>`;
+        return;
+      }
+
+      // Nội dung không đổi thì giữ nguyên dải đang chạy, tránh giật về đầu
+      const sig = st.items.map(it => `${it.key}|${it.title}|${newUntil(st.tr, it.key) ? 1 : 0}`).join("\n");
+      if (sig === tickerSig && vp.querySelector(".ticker-track")) return;
+      tickerSig = sig;
+
+      const group = st.items.map(it => {
+        const until = newUntil(st.tr, it.key);
+        return `<a class="ticker-item${until ? " is-new" : ""}" href="${escapeHtml(it.link)}" target="_blank" rel="noopener"${until ? ` data-new-until="${until}"` : ""}>` +
+          (until ? '<span class="tag-new">MỚI</span>' : "") +
+          `<span>${escapeHtml(it.title)}</span>` +
+          (it.source ? `<span class="ticker-src">${escapeHtml(it.source)}</span>` : "") +
+          `</a>`;
+      }).join("");
+
+      // Bản sao chỉ để vòng lặp liền mạch: không cho Tab/đọc màn hình đi vào
+      const decor = html => html.replace(/<a /g, '<a tabindex="-1" aria-hidden="true" ');
+      const build = reps => `<div class="ticker-track" id="tickerTrack">
+        <div class="ticker-group">${group}${decor(group).repeat(reps - 1)}</div>
+        <div class="ticker-group">${decor(group).repeat(reps)}</div>
+      </div>`;
+
+      vp.innerHTML = build(1);
+      // Ít tin quá thì lặp thêm cho mỗi nửa đủ rộng hơn khung, tránh khoảng trống giữa hai vòng
+      const groupWidth = vp.querySelector(".ticker-group").scrollWidth || 1;
+      const reps = Math.max(1, Math.ceil(vp.clientWidth / groupWidth));
+      if (reps > 1) vp.innerHTML = build(reps);
+
+      const track = vp.querySelector(".ticker-track");
+      track.style.setProperty("--ticker-duration", Math.max(20, (track.scrollWidth / 2) / TICKER_SPEED) + "s");
     }
 
     function renderAll() {
       ALL_FEEDS.forEach((_, idx) => renderCard(idx));
     }
 
+    let renderTimer;
+    function renderAllDebounced() {
+      clearTimeout(renderTimer);
+      renderTimer = setTimeout(renderAll, 150);
+    }
+
+    // Cập nhật "x phút trước" và gỡ nhãn MỚI hết hạn ngay tại chỗ (không dựng lại danh sách)
+    function tickTimes() {
+      document.querySelectorAll(".time-pill[data-ts]").forEach(el => {
+        const meta = formatTimeMeta(+el.dataset.ts);
+        el.textContent = meta.label;
+        el.classList.toggle("fresh", meta.isFresh);
+      });
+      const now = Date.now();
+      document.querySelectorAll("[data-new-until]").forEach(el => {
+        if (now > +el.dataset.newUntil) {
+          el.classList.remove("is-new");
+          el.querySelector(".tag-new")?.remove();
+          el.removeAttribute("data-new-until");
+        }
+      });
+    }
+    setInterval(tickTimes, TICK_MS);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) tickTimes(); });
+
     renderAll();
+    renderTicker();
     fetchAllFeeds();
   </script>
 </body>

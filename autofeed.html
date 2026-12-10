@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Radar Tin Thế Giới — Tuổi Trẻ vs Báo Bạn v2.3</title>
+  <title>Radar Tin Thế Giới — Tuổi Trẻ vs Báo Bạn v1.3</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -398,6 +398,7 @@
     <div class="title-group">
       <h1>🌍 Radar Tin Thế Giới — Tuổi Trẻ & Các Báo</h1>
       <div class="status" id="lastUpdated">Đang tải dữ liệu...</div>
+      <div class="status" style="font-size: 0.72rem">What's new: đã fix Google News, hiển thị ngày tháng, feed TTO</div>
     </div>
     <div class="controls">
       <div class="controls-row">
@@ -437,6 +438,8 @@
     const PROXY_PREFIX = "https://rss-proxy.tienxu04.workers.dev/?url=";
     const TICKER_FEED_URL = "https://news.google.com/rss/headlines/section/topic/WORLD?hl=vi&gl=VN&ceid=VN:vi";
 
+    const GOOGLE_NEWS_PROXY = "https://script.google.com/macros/s/AKfycbxqjF7YrUVFORrO-G1cuArB3QdnN6s9Dims8xCfRHkmDTW31GspSuAVBzTV7bW0nFldDw/exec";
+
     const ITEMS_LIMIT = 5;               // số bài mỗi báo
     const TICKER_LIMIT = 25;             // số sự kiện trên dải Google News
     const TICKER_SPEED = 60;             // px/giây
@@ -451,7 +454,8 @@
       webUrl: "https://tuoitre.vn/the-gioi.htm",
       rssUrl: "https://tuoitre.vn/the-gioi.rss",
       color: "#d71920",
-      isHome: true
+      isHome: true,
+      bustCache: true     // thêm tham số theo phút để né CDN cache
     };
 
     // DANH SÁCH báo bạn (HIỂN THỊ LƯỚI BÊN DƯỚI)
@@ -536,12 +540,19 @@
 
     function parseRssDate(dateStr) {
       if (!dateStr) return null;
-      // Định dạng Việt "dd/mm/yyyy hh:mm[:ss]" phải xử lý TRƯỚC:
-      // new Date() sẽ hiểu nhầm thành mm/dd/yyyy (09/12 → 12 tháng 9).
-      const vn = dateStr.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[\s,T]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
-      if (vn) {
-        const [, day, month, year, hour = "0", min = "0", sec = "0"] = vn;
-        return new Date(+year, month - 1, +day, +hour, +min, +sec);
+      // Ngày dạng a/b/yyyy: có báo ghi ngày trước, có báo ghi tháng trước (kèm AM/PM).
+      // Thử cả hai cách và lấy ngày gần hiện tại nhất (tin RSS luôn mới, không thể ở tương lai xa).
+      const m = dateStr.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[\s,T]+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*([AP])\.?M)?)?/i);
+      if (m) {
+        const [, p1, p2, year, h = "0", min = "0", sec = "0", ap] = m;
+        let hour = +h;
+        if (ap) hour = (hour % 12) + (ap.toUpperCase() === "P" ? 12 : 0);
+        const limit = Date.now() + 86400000;
+        const options = [[+p1, +p2], [+p2, +p1]]            // [ngày, tháng]
+          .filter(([day, month]) => month >= 1 && month <= 12 && day >= 1 && day <= 31)
+          .map(([day, month]) => new Date(+year, month - 1, day, hour, +min, +sec));
+        const past = options.filter(d => d.getTime() <= limit);
+        return (past.length ? past : options).sort((x, y) => Math.abs(Date.now() - x) - Math.abs(Date.now() - y))[0] || null;
       }
       const d = new Date(dateStr);
       return isNaN(d) ? null : d;
@@ -579,7 +590,7 @@
       const pubDate = new Date(ts);
       const diffMins = Math.floor((Date.now() - ts) / 60000);
       const exact = pubDate.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) +
-                    " · " + pubDate.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" });
+                    " · " + String(pubDate.getDate()).padStart(2, "0") + "-" + String(pubDate.getMonth() + 1).padStart(2, "0");   // luôn dd-mm
 
       let label = "";
       if (diffMins < 1) label = "Vừa xong";
@@ -671,7 +682,7 @@
 
       let newCount = 0;
       try {
-        const xmlText = await fetchWithTimeout(`${PROXY_PREFIX}${encodeURIComponent(feed.rssUrl)}`, ctrl);
+        const xmlText = await fetchWithTimeout(`${PROXY_PREFIX}${encodeURIComponent(feed.bustCache ? `${feed.rssUrl}?t=${Math.floor(Date.now() / 60000)}` : feed.rssUrl)}`, ctrl);
         if (myId !== st.reqId) return 0;
 
         const xmlDoc = new DOMParser().parseFromString(xmlText, "text/xml");
@@ -707,11 +718,13 @@
 
       let newCount = 0;
       try {
-        const xmlText = await fetchWithTimeout(`${PROXY_PREFIX}${encodeURIComponent(TICKER_FEED_URL)}`, ctrl);
+        const xmlText = await fetchWithTimeout(GOOGLE_NEWS_PROXY || `${PROXY_PREFIX}${encodeURIComponent(TICKER_FEED_URL)}`, ctrl);
         if (myId !== st.reqId) return 0;
 
         const xmlDoc = new DOMParser().parseFromString(xmlText, "text/xml");
         if (xmlDoc.querySelector("parsererror")) throw new Error("XML không hợp lệ");
+        const proxyError = xmlDoc.querySelector("error")?.textContent;
+        if (proxyError) throw new Error(proxyError);
 
         const all = Array.from(xmlDoc.querySelectorAll("item")).map(item => {
           let title = decodeHtml(item.querySelector("title")?.textContent || "");
@@ -730,6 +743,14 @@
         st.items = shown;
         st.status = "ok";
         st.updatedAt = Date.now();
+
+        // Proxy trả bản lưu vì Google đang chặn → vẫn hiện tin, nhưng bật cảnh báo và ghi đúng giờ của bản lưu
+        const stale = xmlText.match(/<!--stale:(\d+):(\d+)-->\s*$/);
+        if (stale) {
+          st.updatedAt = +stale[1];
+          st.status = "error";
+          st.errorMsg = `Google HTTP ${stale[2]}`;
+        }
       } catch (err) {
         if (myId !== st.reqId) return 0;
         console.error("[Google News ticker]", err);
